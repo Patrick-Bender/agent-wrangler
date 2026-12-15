@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Wrangler</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='7' height='7' rx='1.5' fill='%23d97757'/><rect x='9' width='7' height='7' rx='1.5' fill='%23888'/><rect y='9' width='7' height='7' rx='1.5' fill='%23888'/><rect x='9' y='9' width='7' height='7' rx='1.5' fill='%23888'/></svg>">
+  <link rel="stylesheet" href="/static/vendor/xterm.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Agent Wrangler</h1>
+    <span id="conn" class="conn" hidden>Disconnected: retrying…</span>
+    <div class="spacer"></div>
+    <button id="import-btn" class="ghost" title="Bring in a Claude Code session from another terminal (I)">Import session</button>
+    <button id="new-btn" class="primary" title="Start a new agent (N)">+ New agent</button>
+  </header>
+
+  <main id="board">
+    <section class="lane" id="lane-needs">
+      <div class="lane-head">
+        <h2>Needs you <span class="count" id="count-needs">0</span></h2>
+        <button id="resume-all" class="ghost small" hidden>Resume all stopped</button>
+      </div>
+      <div class="tiles" id="tiles-needs"></div>
+    </section>
+    <section class="lane" id="lane-working">
+      <div class="lane-head">
+        <h2>Working <span class="count" id="count-working">0</span></h2>
+      </div>
+      <div class="tiles" id="tiles-working"></div>
+    </section>
+  </main>
+
+  <div id="termview" hidden>
+    <div class="termbar">
+      <button id="back-btn" class="ghost" title="Back to all agents (Ctrl+])">← All agents</button>
+      <span id="term-dot" class="dot"></span>
+      <span id="term-name" class="term-name" title="Click to rename"></span>
+      <span id="term-status" class="pill"></span>
+      <span id="term-cwd" class="muted mono"></span>
+      <div class="spacer"></div>
+      <button id="next-btn" class="ghost" title="Next agent that needs you (Alt+])">Next waiting →</button>
+      <button id="interrupt-btn" class="ghost" title="Send Esc, which stops Claude's current turn">Interrupt</button>
+      <button id="resume-btn" class="ghost" hidden>Resume</button>
+      <button id="kill-btn" class="ghost danger" title="End the process (resumable later)">Kill</button>
+      <button id="remove-btn" class="ghost danger" title="Kill and remove the tile">Remove</button>
+    </div>
+    <div id="termhost"></div>
+  </div>
+
+  <dialog id="new-dlg">
+    <form method="dialog" id="new-form">
+      <h3>New agent</h3>
+      <label id="harness-row" hidden>Harness <select name="harness"></select></label>
+      <label>Name <input name="name" placeholder="optional: e.g. fix-login-bug" autocomplete="off"></label>
+      <label>Directory <input name="cwd" list="cwd-list" class="mono" autocomplete="off" required></label>
+      <datalist id="cwd-list"></datalist>
+      <label>First prompt <textarea name="prompt" rows="5" placeholder="optional: leave empty to open the session and type there (Ctrl+Enter to start)"></textarea></label>
+      <label>Extra arguments <input name="args" class="mono" placeholder="optional: e.g. --model opus --permission-mode acceptEdits" autocomplete="off"></label>
+      <p class="error" id="new-error"></p>
+      <div class="actions">
+        <button value="cancel" formnovalidate class="ghost">Cancel</button>
+        <button value="ok" class="primary">Start</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="import-dlg">
+    <div class="import-head">
+      <h3>Import a Claude Code session</h3>
+      <input id="import-filter" placeholder="Filter by title, folder or prompt" autocomplete="off">
+    </div>
+    <p class="muted small-text">The session reopens here with <code>claude --resume</code>. For a session still running in another terminal, <b>Take over</b> closes it there first; <b>Fork</b> leaves it running and continues a copy here.</p>
+    <div id="import-list"></div>
+    <p class="error" id="import-error"></p>
+    <div class="actions"><button class="ghost" id="import-close">Close</button></div>
+  </dialog>
+
+  <script src="/static/vendor/xterm.js"></script>
+  <script src="/static/vendor/addon-fit.js"></script>
+  <script src="/static/vendor/addon-web-links.js"></script>
+  <script src="/static/vendor/addon-unicode11.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
